@@ -1,0 +1,14 @@
+# Login data and runtime state: never committed
+accounts.json*
+cookies.json
+drops-prefs.json*
+claims.jsonl
+attribution.json
+*.log
+env
+
+# Binaries (published on the Releases page)
+*.exe
+/clawd
+clawd-linux-*
+clawd-riscv64

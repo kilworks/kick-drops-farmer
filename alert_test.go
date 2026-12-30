@@ -1,10 +1,13 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"io"
+	"log"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -43,6 +46,21 @@ func TestPostAlertReachesEndpoint(t *testing.T) {
 		}
 	case <-time.After(5 * time.Second):
 		t.Fatal("aucune requete recue")
+	}
+}
+
+// L'URL d'alerte porte un jeton : une panne reseau ne doit pas l'ecrire dans le journal.
+func TestPostAlertFailureHidesToken(t *testing.T) {
+	srv := httptest.NewServer(http.NotFoundHandler())
+	u := srv.URL + "/botSECRET/sendMessage"
+	srv.Close()
+	t.Setenv("CLAWD_ALERT_URL", u)
+	var buf bytes.Buffer
+	log.SetOutput(&buf)
+	defer log.SetOutput(os.Stderr)
+	postAlert("rien")
+	if out := buf.String(); !strings.Contains(out, "envoi echoue: ") || strings.Contains(out, "SECRET") {
+		t.Fatalf("journal inattendu: %q", out)
 	}
 }
 

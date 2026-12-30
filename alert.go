@@ -19,9 +19,11 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"net/http"
+	"net/url"
 	"os"
 	"strings"
 	"time"
@@ -55,6 +57,11 @@ func postAlert(text string) {
 	c := &http.Client{Timeout: 15 * time.Second}
 	resp, err := c.Post(u, "application/json", bytes.NewReader(body))
 	if err != nil {
+		// *url.Error recopie l'URL, donc le jeton : on ne logue que la cause.
+		var ue *url.Error
+		if errors.As(err, &ue) {
+			err = ue.Err
+		}
 		log.Printf("[alerte] envoi echoue: %v", err)
 		return
 	}
